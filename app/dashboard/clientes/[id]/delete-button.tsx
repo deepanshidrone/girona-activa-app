@@ -1,27 +1,23 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { Trash2 } from 'lucide-react'
 import { deleteClientAction } from '@/app/actions/delete-client'
 
 export function DeleteClientButton({ clientId, clientName }: { clientId: string; clientName: string }) {
-  const router = useRouter()
   const [confirming, setConfirming] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   async function handleDelete() {
     setLoading(true)
+    // Si va bien, la acción redirige al listado desde el servidor (BUG-005)
     const result = await deleteClientAction(clientId)
-    if (result.error) {
+    if (result?.error) {
       setError(result.error)
       setLoading(false)
-      setConfirming(false)
       return
     }
-    router.push('/dashboard/clientes')
-    router.refresh()
   }
 
   if (confirming) {

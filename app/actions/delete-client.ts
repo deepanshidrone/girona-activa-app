@@ -2,6 +2,8 @@
 
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requirePermission } from '@/lib/auth/permissions'
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 
 export async function deleteClientAction(clientId: string) {
   const auth = await requirePermission('clientes.borrar')
@@ -28,5 +30,9 @@ export async function deleteClientAction(clientId: string) {
     await adminSupabase.auth.admin.deleteUser(cliente.user_id)
   }
 
-  return { success: true }
+  // BUG-005: redirigir desde el servidor. Si la acción devolviera un resultado, Next
+  // volvería a pintar la ficha del cliente ya borrado (lo hace cuando la sesión renueva
+  // sus cookies durante la acción) y la respuesta se quedaba colgada en "Eliminando...".
+  revalidatePath('/dashboard/clientes')
+  redirect('/dashboard/clientes')
 }

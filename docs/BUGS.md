@@ -28,6 +28,15 @@ Registro de bugs abiertos y resueltos. Se mantiene en cada sesión de trabajo.
 
 ## Abiertos
 
+### BUG-005 — Eliminar un cliente se queda en "Eliminando..." para siempre
+- **Detectado:** 2026-12-05, por el test automático `e2e/clientes.spec.ts` (primer flujo de QA automático)
+- **Síntoma:** en la ficha del cliente, al confirmar "Eliminar cliente" el botón se queda en "Eliminando..." y no vuelve al listado, aunque el cliente sí se borra. Si el borrado fallaba (por ejemplo, un employee sin permiso), el error no se veía.
+- **Dónde:** `app/actions/delete-client.ts` y `app/dashboard/clientes/[id]/delete-button.tsx`
+- **Causa:** al comprobar el permiso, Supabase renueva las cookies de la sesión. Cuando una Server Action cambia cookies, Next vuelve a pintar la página actual, que es la ficha del cliente recién borrado, y la respuesta de la acción no termina. Además, el botón cerraba la confirmación al fallar, y el error solo se pintaba dentro de ella.
+- **Solución:** la acción redirige al listado desde el servidor (`revalidatePath` + `redirect`, patrón de la guía de Next 16) y el botón mantiene visible el error.
+- **Commit:**
+- **Verificado:** 2026-12-05, por Claude: `e2e/clientes.spec.ts` (el admin borra y vuelve al listado; el employee ve "No autorizado" y el cliente sigue existiendo).
+
 ### BUG-004 — El login dice "contraseña incorrecta" ante cualquier error
 - **Detectado:** 2026-12-05 (Ezequiel y el propietario no podían entrar con su contraseña de siempre)
 - **Síntoma:** el login muestra "Email o contraseña incorrectos" aunque la contraseña sea correcta, por ejemplo cuando Supabase no responde. El 2026-12-05 el proyecto estaba pausado (`status: INACTIVE`, plan Free: pausa tras 7 días sin actividad) y parecía un problema de contraseña.
