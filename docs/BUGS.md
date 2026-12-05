@@ -28,6 +28,15 @@ Registro de bugs abiertos y resueltos. Se mantiene en cada sesión de trabajo.
 
 ## Abiertos
 
+### BUG-006 — Un plan que aún no ha empezado aparece como "Finalizado"
+- **Detectado:** 2026-12-05, por el test automático `e2e/planes.spec.ts`
+- **Síntoma:** al crear un plan que empieza en una fecha futura (por ejemplo, el lunes siguiente), la ficha del cliente lo muestra en "Historial de planes" con la etiqueta "Finalizado".
+- **Dónde:** `app/dashboard/clientes/[id]/page.tsx` (`PlanCard`)
+- **Causa:** la etiqueta "Finalizado" se ponía a todo plan que no estuviera vigente hoy, sin distinguir los que todavía no han empezado.
+- **Solución:** etiqueta "Próximo" (naranja) si `start_date` es posterior a hoy; "Finalizado" solo para los que ya empezaron.
+- **Commit:**
+- **Verificado:** 2026-12-05, por Claude: `e2e/planes.spec.ts` (plan que empieza el próximo lunes → "Próximo").
+
 ### BUG-004 — El login dice "contraseña incorrecta" ante cualquier error
 - **Detectado:** 2026-12-05 (Ezequiel y el propietario no podían entrar con su contraseña de siempre)
 - **Síntoma:** el login muestra "Email o contraseña incorrectos" aunque la contraseña sea correcta, por ejemplo cuando Supabase no responde. El 2026-12-05 el proyecto estaba pausado (`status: INACTIVE`, plan Free: pausa tras 7 días sin actividad) y parecía un problema de contraseña.

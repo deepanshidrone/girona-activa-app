@@ -257,7 +257,11 @@ function PlanCard({ plan, active, today }: { plan: any; active: boolean; today: 
           <ClipboardList className={`h-4 w-4 ${active ? 'text-[#FF914D]' : 'text-white/30'}`} />
           <span className="font-medium text-white text-sm">{plan.type === 'individual' ? 'Individual' : 'Grupal'} · {levelLabel}</span>
         </div>
-        {!active && (
+        {/* BUG-006: un plan que aún no ha empezado no está "Finalizado" */}
+        {!active && plan.start_date > today && (
+          <span className="text-xs text-[#FF914D] bg-[#FF914D]/10 px-2 py-0.5 rounded-full border border-[#FF914D]/20">Próximo</span>
+        )}
+        {!active && plan.start_date <= today && (
           <span className="text-xs text-white/30 bg-white/5 px-2 py-0.5 rounded-full border border-white/10">Finalizado</span>
         )}
       </div>
