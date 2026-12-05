@@ -451,7 +451,7 @@ Panel solo para el admin con los indicadores que pide Girona Activa (`input-nego
 | Clientes | Destacar en "Hoy" el feedback de los clientes del propio entrenador (spec P4) |
 | Clientes | Falta justificada: que el entrenador marque una ausencia como justificada para no romper la racha del cliente (spec P1) |
 | Informes | Gráficos de evolución de RPE, RIR y carga por ejercicio |
-| Calidad | Tests automáticos: Playwright (invitación, creación de plan, vista de cliente) y Vitest (calendario) |
+| Calidad | Tests automáticos e2e con Playwright: fase 1 hecha (acceso por rol, 2026-12-05); siguen los flujos críticos y GitHub Actions ([`qa-automatico.md`](./qa-automatico.md)). Vitest para el calendario |
 
 ### Si se vende a más centros
 - [ ] Marca blanca: `center_settings`, textos y correo parametrizados, una instancia por centro
