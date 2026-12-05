@@ -1,13 +1,6 @@
 import Link from 'next/link'
 import { StickyNote, Repeat, UserCheck, Store } from 'lucide-react'
 import type { DuplicateInfo } from '@/lib/leads/duplicates'
-import { leadStatusInfo } from '@/lib/leads/status'
-
-// Estado comercial (docs/spec-crm.md §17)
-export function LeadStatusBadge({ status }: { status: string }) {
-  const s = leadStatusInfo(status)
-  return <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${s.cls}`}>{s.label}</span>
-}
 
 // Avisos de un lead: sin ver, alta en el centro, ya es cliente, ha escrito varias veces, tiene nota.
 export function LeadBadges({ seen, duplicates, hasNotes, manual = false, linkClient = false }: {

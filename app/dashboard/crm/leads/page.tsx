@@ -9,7 +9,8 @@ import { countUnseenLeads, getLeadFilterOptions, listLeads, type LeadListItem } 
 import { LEAD_PERIODS, LEADS_PER_PAGE, leadFiltersQuery, parseLeadFilters, type LeadFilters } from '@/lib/leads/filters'
 import { telHref, whatsappHref } from '@/lib/leads/contact'
 import { LeadsFiltersBar } from './filters-bar'
-import { LeadBadges, LeadStatusBadge } from './lead-badges'
+import { LeadBadges } from './lead-badges'
+import { StatusSelect } from './status-select'
 import { MarkAllSeenButton } from './mark-all-seen-button'
 
 // CRM fase 1: listado de leads de la web (docs/spec-crm.md §8.2). Solo con leads.gestionar.
@@ -104,7 +105,7 @@ export default async function LeadsPage({
                         <LeadBadges seen={!!l.seen_at} duplicates={l.duplicates} hasNotes={!!l.internal_notes} manual={l.source === 'manual'} />
                       </div>
                     </td>
-                    <td className="px-4 py-3"><LeadStatusBadge status={l.status} /></td>
+                    <td className="px-4 py-3"><StatusSelect key={l.status} leadId={l.id} status={l.status} compact leadName={l.full_name} /></td>
                     <td className="px-4 py-3 text-sm text-white/70">
                       {l.phone && <div className="whitespace-nowrap">{l.phone}</div>}
                       {l.email && <div className="text-white/50 truncate max-w-[220px]">{l.email}</div>}
@@ -152,10 +153,13 @@ function LeadCard({ lead, href, timezone }: { lead: LeadListItem; href: string; 
         </div>
         <p className="text-sm text-white/50 mt-0.5">{lead.channel_label ?? 'Sin canal'}</p>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <LeadStatusBadge status={lead.status} />
           <LeadBadges seen={!!lead.seen_at} duplicates={lead.duplicates} hasNotes={!!lead.internal_notes} manual={lead.source === 'manual'} />
         </div>
       </Link>
+      {/* Fuera del enlace: cambiar el estado no abre la ficha */}
+      <div className="mt-2">
+        <StatusSelect key={lead.status} leadId={lead.id} status={lead.status} compact leadName={lead.full_name} />
+      </div>
       {(tel || wa) && (
         <div className="flex gap-2 mt-3">
           {tel && (

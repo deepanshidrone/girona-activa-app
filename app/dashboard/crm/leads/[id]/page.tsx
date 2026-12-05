@@ -9,7 +9,8 @@ import { getLeadDetail } from '@/lib/leads/data'
 import { leadFiltersQuery, parseLeadFilters } from '@/lib/leads/filters'
 import { mailHref, telHref, whatsappHref } from '@/lib/leads/contact'
 import { LeadBadges } from '../lead-badges'
-import { DeleteLeadButton, MarkSeenOnOpen, NotesEditor, SpamButton, StatusSelect } from './lead-actions'
+import { DeleteLeadButton, MarkSeenOnOpen, NotesEditor, SpamButton } from './lead-actions'
+import { StatusSelect } from '../status-select'
 
 // CRM fase 1: detalle de un lead (docs/spec-crm.md §8.3). Solo con leads.gestionar.
 export const dynamic = 'force-dynamic'

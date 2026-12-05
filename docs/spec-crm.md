@@ -544,7 +544,7 @@ Se calcula al abrir el formulario con los últimos 200 leads web (sin spam):
 |---|---|
 | E1 | Estados: **Nuevo** (por defecto, nadie lo ha trabajado aún), **Contactado**, **Sin contestación**, **Entrenamiento iniciado** y **No convertido**. Los leads que ya existen pasan a "Nuevo" |
 | E2 | El estado lo cambia a mano el admin (`leads.gestionar`), sin reglas de paso: se puede ir de cualquier estado a cualquier otro |
-| E3 | Se ve como columna y filtro en el listado; se cambia con un desplegable en el detalle |
+| E3 | Se ve como columna y filtro en el listado; se cambia con un desplegable en el detalle y, desde el 2026-11-12, también en cada fila del listado |
 | E4 | Se guarda quién y cuándo hizo el último cambio. No hay historial de cambios: llegará con el seguimiento de contactos (`lead_activities`, §11) |
 | E5 | "Visto" y "spam" siguen aparte. Marcar como spam no cambia el estado |
 
@@ -559,6 +559,6 @@ Las claves están en la base de datos y las etiquetas en `lib/leads/status.ts`. 
 
 ### 17.3 Pantallas
 
-- **Listado:** columna "Estado" con una etiqueta de color y filtro "Estado" (todos o uno). En el móvil, la etiqueta va en la tarjeta.
+- **Listado:** columna "Estado" con un desplegable de color en cada fila y filtro "Estado" (todos o uno). En el móvil, el desplegable va en la tarjeta, fuera del enlace a la ficha. Cambiarlo desde aquí no marca el lead como visto (E5). Pedido por el propietario el 2026-11-12 para no tener que entrar en la ficha.
 - **Detalle:** desplegable "Estado" en la cabecera. Al cambiarlo se guarda en el momento, y debajo aparece "Cambiado por <nombre>, <fecha>".
 - **Alta manual (§16):** entra como "Nuevo", y en el formulario se puede elegir otro estado.
