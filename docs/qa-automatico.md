@@ -59,5 +59,5 @@ npx.cmd playwright show-report e2e-report   # informe HTML con capturas y vídeo
 
 1. [x] **Montaje:** Playwright, cuentas fijas, limpieza automática, tests de acceso (2026-12-05)
 2. [x] **Flujos críticos** (2026-12-05): alta de cliente, plan individual, registro de sesión, pasar lista en clase grupal, vista de cliente con feedback, leads del CRM y permisos del employee. 19 tests, ~1,2 min. Encontraron BUG-005 a BUG-008
-3. [ ] **GitHub Actions:** ejecutar todo en cada push a `dev` (necesita los secretos en GitHub Secrets)
+3. [x] **GitHub Actions** (`.github/workflows/e2e.yml`): ejecuta todo en cada push a `dev` y a mano desde la pestaña Actions. Sin los 5 secretos se salta con un aviso. **No sube informes ni capturas** (repo público: saldrían clientes reales y la cookie de la cuenta admin de QA); si falla, se reproduce en local
 4. [ ] **Excel de QA:** marcar cada caso como automatizado (con el test que lo cubre) o manual

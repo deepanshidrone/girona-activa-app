@@ -1,0 +1,72 @@
+# Tests de extremo a extremo (Playwright) en cada push a dev. Ver docs/qa-automatico.md.
+# Usan la BD compartida con las cuentas fijas de QA; todo lo que crean acaba en "-test"
+# y se borra al terminar. Los secretos están en GitHub → Settings → Secrets → Actions.
+#
+# No se suben informes, capturas ni trazas como artefactos: el repo es público, las
+# capturas del dashboard muestran clientes reales y las trazas llevan la cookie de la
+# cuenta admin de QA. Si algo falla, se reproduce en local con `npm run test:e2e`.
+name: Tests e2e
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+# Una sola ejecución a la vez: comparten la BD
+concurrency:
+  group: e2e
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
+      LEADS_WEBHOOK_SECRET: ${{ secrets.LEADS_WEBHOOK_SECRET }}
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Comprobar que existen los secretos
+        id: secretos
+        run: |
+          for v in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY SUPABASE_SECRET_KEY QA_PASSWORD LEADS_WEBHOOK_SECRET; do
+            if [ -z "${!v}" ]; then
+              echo "::warning::Falta el secreto $v: no se ejecutan los tests e2e (docs/qa-automatico.md)"
+              echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          done
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.secretos.outputs.ok == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.secretos.outputs.ok == 'true'
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Instalar dependencias
+        if: steps.secretos.outputs.ok == 'true'
+        run: npm ci
+
+      - name: Instalar Chromium
+        if: steps.secretos.outputs.ok == 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Preparar las cuentas fijas de QA
+        if: steps.secretos.outputs.ok == 'true'
+        run: node scripts/qa.mts cuentas
+        env:
+          ALLOW_QA: 'true'
+
+      - name: Tests e2e
+        if: steps.secretos.outputs.ok == 'true'
+        run: npx playwright test
