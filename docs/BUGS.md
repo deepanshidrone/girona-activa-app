@@ -28,13 +28,26 @@ Registro de bugs abiertos y resueltos. Se mantiene en cada sesión de trabajo.
 
 ## Abiertos
 
+### BUG-004 — El login dice "contraseña incorrecta" ante cualquier error
+- **Detectado:** 2026-12-05 (Ezequiel y el propietario no podían entrar con su contraseña de siempre)
+- **Síntoma:** el login muestra "Email o contraseña incorrectos" aunque la contraseña sea correcta, por ejemplo cuando Supabase no responde. El 2026-12-05 el proyecto estaba pausado (`status: INACTIVE`, plan Free: pausa tras 7 días sin actividad) y parecía un problema de contraseña.
+- **Dónde:** `app/login/page.tsx` (línea 25)
+- **Causa:** cualquier `error` de `signInWithPassword` se traduce al mismo mensaje.
+- **Solución:** distinguir credenciales incorrectas (`invalid_credentials`) de errores de red o del servidor ("No se puede conectar, inténtalo más tarde").
+- **Commit:**
+- **Verificado:**
+
+---
+
+## Resueltos
+
 ### BUG-002 — RLS abierta: un cliente con login puede leer y modificar datos de todos los clientes
 - **Detectado:** 2026-11-04 (revisión de políticas para la especificación de la vista de cliente)
 - **Síntoma:** no se ve en la interfaz. Un cliente con login puede usar la clave pública y su propia sesión para llamar a la API de Supabase (PostgREST) y leer o modificar `clients` (con `notes` internas y datos de salud de todos los clientes), `training_plans`, `plan_sessions`, `plan_session_exercises`, `training_sessions`, `training_session_clients`, `public_holidays`, catálogos de ejercicios, `screens` y `screen_assignments` (por ejemplo, cambiar lo que muestra una pantalla de TrainWall).
 - **Dónde:** políticas RLS en Supabase (`woomjsjbmrasydpirwap`) y varias server actions de `app/actions/`.
 - **Causa:** las políticas permisivas se combinan con OR. Las políticas genéricas `auth.role() = 'authenticated'` / `true` para el rol `authenticated` anulan las políticas específicas de cliente que ya existen ("Cliente lee sus planes", "Cliente lee sus sesiones", etc.). Además, varias server actions usan `createAdminClient()` sin comprobar sesión ni rol: `saveExerciseLogAction`, `completeSessionLogAction`, todo `holidays.ts`, y sin comprobar el rol en `group-sessions.ts`, `cycle-templates.ts`, `screens.ts`, `plans.ts` y `exercises.ts`.
 - **Solución:** migración `20261105213646_bug002_rls_por_rol.sql` (políticas por rol con `is_staff()` leído del token; clientes sin acceso directo a tablas; `screens` cerrada; `profiles` solo editable en nombre y avatar). Helper `lib/auth/permissions.ts` y control de acceso en todas las Server Actions. `proxy.ts` deniega por defecto.
-- **Commit:**
+- **Commit:** `0fcbd86`
 - **Verificado:** 2026-11-05, por Claude: migración aplicada; 26 pruebas por API con el usuario "Cliente Test" y sin sesión (no lee ni modifica datos del centro, no puede cambiarse el rol) y simulación en BD de sesiones employee/admin (ven todos los datos). Pendiente: prueba manual del dashboard por el propietario.
 
 ### BUG-003 — Los usuarios nuevos se crean con `profiles.role = 'employee'`
@@ -43,12 +56,8 @@ Registro de bugs abiertos y resueltos. Se mantiene en cada sesión de trabajo.
 - **Dónde:** trigger `on_auth_user_created` → `public.handle_new_user()`; `app/actions/clients.ts` y `app/actions/employees.ts`
 - **Causa:** el trigger lee `app_metadata.role` al insertar el usuario y, si no lo encuentra, pone `'employee'`. Supabase crea el usuario antes de que el código fije `app_metadata.role` (con `generateLink` + `updateUserById`, o con `createUser`), así que el trigger no lo ve.
 - **Solución:** migración `20261105224602_alta_clientes_email_y_bug003.sql`: `handle_new_user()` pone `client` por defecto y el nuevo trigger `on_auth_user_role_changed` copia `app_metadata.role` a `profiles.role` cada vez que cambia. Se corrigió el único perfil desincronizado.
-- **Commit:**
+- **Commit:** `7abbb63`
 - **Verificado:** 2026-11-05, por Claude: con un usuario temporal, el perfil se crea como `client` y se sincroniza al cambiar el rol; 0 perfiles desincronizados en la BD.
-
----
-
-## Resueltos
 
 ### BUG-001 — El empleado nuevo entra sin fijar contraseña
 - **Detectado:** 2026-11-01
