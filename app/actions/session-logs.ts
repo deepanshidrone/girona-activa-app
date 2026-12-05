@@ -2,6 +2,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireStaff } from '@/lib/auth/permissions'
+import { getCenterToday } from '@/lib/center-settings'
 
 export type ExerciseLogInput = {
   exercise_id: string
@@ -35,7 +36,7 @@ export async function startSessionLogAction(planSessionId: string, clientId: str
       plan_session_id: planSessionId,
       client_id: clientId,
       employee_id: auth.user.id,
-      date: new Date().toISOString().split('T')[0],
+      date: await getCenterToday(adminSupabase), // BUG-007: fecha del centro, no UTC
       status: 'in_progress',
     })
     .select('id')
@@ -115,7 +116,7 @@ export async function getTodaySessionsAction() {
   if (!auth.user) return { error: auth.error, sessions: [], currentUserId: null }
   const currentUserId = auth.user.id
   const adminSupabase = createAdminClient()
-  const today = new Date().toISOString().split('T')[0]
+  const today = await getCenterToday(adminSupabase) // BUG-007: fecha del centro, no UTC
 
   const { data, error } = await adminSupabase
     .from('plan_sessions')

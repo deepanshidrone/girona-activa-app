@@ -9,6 +9,7 @@ import {
   addSessionExerciseAction,
 } from '@/app/actions/edit-plan'
 import { ExercisePickerModal } from '@/app/dashboard/planes/nuevo/exercise-picker-modal'
+import { todayIn } from '@/lib/center'
 
 const MONTHS_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
 
@@ -84,7 +85,7 @@ export function EditPlanCalendar({ sessions: initialSessions, startDate, duratio
   for (let d = 1; d <= lastDay.getDate(); d++) cells.push(d)
   while (cells.length % 7 !== 0) cells.push(null)
 
-  const today = new Date().toISOString().split('T')[0]
+  const today = todayIn() // BUG-007: hoy en la zona del centro
 
   function updateSessionInState(updated: Session) {
     setSessions(prev => prev.map(s => s.id === updated.id ? updated : s))

@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ArrowLeft, Check, ChevronRight, Dumbbell, Plus, Star, Trash2, Zap } from 'lucide-react'
 import Link from 'next/link'
+import { todayIn } from '@/lib/center'
 
 type TemplateDay  = { day_index: number; block_label: 'A' | 'B' | 'C' }
 type TemplateSlot = { day_of_week: number; session_time: string; has_overlap: boolean; max_clients: number }
@@ -58,7 +59,7 @@ export function CycleForm({ exercises, bodyZones, muscleGroups, movementPatterns
     templates.find(t => t.is_default)?.id ?? templates[0]?.id ?? ''
   )
 
-  const [startDate, setStartDate] = useState(() => new Date().toISOString().split('T')[0])
+  const [startDate, setStartDate] = useState(() => todayIn()) // BUG-007: hoy en la zona del centro
   const [cycleNotes, setCycleNotes] = useState('')
 
   const [sessionExercises, setSessionExercises] = useState<Record<SessionLabel, GroupSessionExercise[]>>({

@@ -1,13 +1,14 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { headers } from 'next/headers'
 import PantallasClient from './pantallas-client'
+import { getCenterToday } from '@/lib/center-settings'
 
 export const dynamic = 'force-dynamic'
 
 export default async function PantallasPage() {
   const adminSupabase = createAdminClient()
 
-  const today = new Date().toISOString().split('T')[0]
+  const today = await getCenterToday(adminSupabase) // BUG-007
 
   const [
     screensResult,

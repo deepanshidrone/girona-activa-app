@@ -30,10 +30,10 @@ Registro de bugs abiertos y resueltos. Se mantiene en cada sesión de trabajo.
 
 ### BUG-007 — "Hoy" calcula la fecha de las sesiones individuales en UTC
 - **Detectado:** 2026-12-05, al preparar los tests de "Hoy" (`e2e/registro-sesion.spec.ts`, `e2e/clase-grupal.spec.ts`)
-- **Síntoma:** entre medianoche y la 01:00 (las 02:00 en verano), hora de Girona, la agenda "Hoy" muestra las sesiones individuales del día anterior. Las clases grupales sí salen bien.
-- **Dónde:** `app/actions/session-logs.ts` (`getTodaySessionsAction`: `new Date().toISOString().split('T')[0]`)
-- **Causa:** las sesiones individuales usan la fecha UTC; las grupales usan `getCenterToday()` (zona del centro).
-- **Solución propuesta:** usar `getCenterToday()` también en las individuales (y revisar otros `toISOString().split('T')[0]` del código). Impacto bajo: el centro está cerrado a esas horas.
+- **Síntoma:** entre medianoche y la 01:00 (las 02:00 en verano), hora de Girona, la agenda "Hoy" muestra las sesiones individuales del día anterior (las clases grupales sí salen bien), y el registro de sesión y Pantallas usan esa misma fecha. Además, el editor de ciclos (`/dashboard/sesiones/[id]`) toma **siempre** el día anterior como "hoy".
+- **Dónde:** `app/actions/session-logs.ts`, `app/dashboard/pantallas/page.tsx`, `app/dashboard/sesiones/[id]/cycle-editor.tsx` y la fecha inicial de `planes/nuevo/wizard.tsx`, `sesiones/nuevo/cycle-form.tsx` y `planes/[id]/editar/edit-plan-calendar.tsx`
+- **Causa:** "hoy" se calculaba con `new Date().toISOString()` (UTC). En el editor de ciclos se ponía antes la hora a medianoche local, que en UTC cae en el día anterior.
+- **Solución:** en el servidor, `getCenterToday()` (zona del centro); en el navegador, `todayIn()` de `lib/center.ts`.
 - **Commit:**
 - **Verificado:**
 
@@ -41,8 +41,8 @@ Registro de bugs abiertos y resueltos. Se mantiene en cada sesión de trabajo.
 - **Detectado:** 2026-12-05, por `e2e/vista-cliente.spec.ts`
 - **Síntoma:** al enviar el feedback de una sesión se guarda bien, pero en lugar del aviso "Enviado a tu entrenador." sale directamente "Pendiente de que lo lea tu entrenador.". Solo cambia el texto de confirmación.
 - **Dónde:** `app/client/sesion/[id]/feedback-section.tsx` (estado `saved`)
-- **Causa probable:** la página se refresca tras guardar y el componente pierde el estado `saved`.
-- **Solución propuesta:** decidir si basta con el texto "Pendiente…" o mantener el aviso tras el refresco.
+- **Causa:** tras guardar, `router.refresh()` trae el feedback con un `updated_at` nuevo; el componente tiene `key={updated_at}`, se vuelve a montar y pierde el estado `saved`.
+- **Solución:** la marca de "recién enviado" se guarda un momento en `sessionStorage` y se lee al volver a montarse.
 - **Commit:**
 - **Verificado:**
 

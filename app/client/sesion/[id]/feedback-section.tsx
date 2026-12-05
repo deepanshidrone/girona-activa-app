@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { MessageSquare, CheckCircle2 } from 'lucide-react'
 import { submitSessionFeedbackAction } from '@/app/actions/client-feedback'
@@ -23,7 +23,12 @@ export function FeedbackSection({ sourceId, feedback, open, closedReason, untilL
   const [comment, setComment] = useState(feedback?.comment ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const [saved, setSaved] = useState(false)
+  // BUG-008: tras guardar, la página se refresca y este componente se vuelve a montar
+  // (su key cambia con updated_at). La marca de "recién enviado" sobrevive en
+  // sessionStorage para poder mostrar "Enviado a tu entrenador.".
+  const sentKey = `feedback-enviado-${sourceId}`
+  const [saved, setSaved] = useState(() => typeof window !== 'undefined' && window.sessionStorage.getItem(sentKey) === '1')
+  useEffect(() => { window.sessionStorage.removeItem(sentKey) }, [sentKey])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -33,6 +38,7 @@ export function FeedbackSection({ sourceId, feedback, open, closedReason, untilL
     const result = await submitSessionFeedbackAction({ sourceId, pain, painArea, comment })
     setSaving(false)
     if (!result.ok) return setError(result.error)
+    window.sessionStorage.setItem(sentKey, '1')
     setSaved(true)
     setEditing(false)
     router.refresh()

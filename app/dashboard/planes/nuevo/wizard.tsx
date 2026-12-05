@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Plus, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { ExercisePickerModal } from './exercise-picker-modal'
+import { todayIn } from '@/lib/center'
 
 type Client = { id: string; first_name: string; last_name: string }
 type Exercise = {
@@ -90,7 +91,7 @@ export function PlanWizard({ clients, exercises, bodyZones, muscleGroups, moveme
   const [durationMonths, setDurationMonths] = useState(1)
   const [weeklyFreq, setWeeklyFreq] = useState(3)
   const [sessionDuration, setSessionDuration] = useState<30 | 60>(60)
-  const [startDate, setStartDate] = useState(() => new Date().toISOString().split('T')[0])
+  const [startDate, setStartDate] = useState(() => todayIn()) // BUG-007: hoy en la zona del centro
   const [sessionTime, setSessionTime] = useState<string>('')
   const [selectedWeekdays, setSelectedWeekdays] = useState<number[]>([])
   const [planDays, setPlanDays] = useState<PlanDay[]>([])

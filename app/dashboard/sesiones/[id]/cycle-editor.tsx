@@ -15,6 +15,7 @@ import {
 } from '@/app/actions/group-sessions'
 import { toggleHolidayAction } from '@/app/actions/holidays'
 import { generateCycleDates } from '@/lib/calendar-utils'
+import { todayIn } from '@/lib/center'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Item     = { id: string; name: string }
@@ -625,7 +626,8 @@ function PlanningTab({ cycle, exercises, employees, clients, holidays, bodyZones
 
   const today = new Date()
   today.setHours(0, 0, 0, 0)
-  const todayStr = today.toISOString().split('T')[0]
+  // BUG-007: medianoche local pasada a UTC daba siempre el día anterior
+  const todayStr = todayIn()
 
   const weekLabels = ['Setmana 1', 'Setmana 2', 'Setmana 3', 'Setmana 4 (deload)']
 
