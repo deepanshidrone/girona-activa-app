@@ -28,24 +28,6 @@ Registro de bugs abiertos y resueltos. Se mantiene en cada sesión de trabajo.
 
 ## Abiertos
 
-### BUG-007 — "Hoy" calcula la fecha de las sesiones individuales en UTC
-- **Detectado:** 2026-12-05, al preparar los tests de "Hoy" (`e2e/registro-sesion.spec.ts`, `e2e/clase-grupal.spec.ts`)
-- **Síntoma:** entre medianoche y la 01:00 (las 02:00 en verano), hora de Girona, la agenda "Hoy" muestra las sesiones individuales del día anterior (las clases grupales sí salen bien), y el registro de sesión y Pantallas usan esa misma fecha. Además, el editor de ciclos (`/dashboard/sesiones/[id]`) toma **siempre** el día anterior como "hoy".
-- **Dónde:** `app/actions/session-logs.ts`, `app/dashboard/pantallas/page.tsx`, `app/dashboard/sesiones/[id]/cycle-editor.tsx` y la fecha inicial de `planes/nuevo/wizard.tsx`, `sesiones/nuevo/cycle-form.tsx` y `planes/[id]/editar/edit-plan-calendar.tsx`
-- **Causa:** "hoy" se calculaba con `new Date().toISOString()` (UTC). En el editor de ciclos se ponía antes la hora a medianoche local, que en UTC cae en el día anterior.
-- **Solución:** en el servidor, `getCenterToday()` (zona del centro); en el navegador, `todayIn()` de `lib/center.ts`.
-- **Commit:**
-- **Verificado:**
-
-### BUG-008 — Tras enviar el feedback, el cliente no ve "Enviado a tu entrenador."
-- **Detectado:** 2026-12-05, por `e2e/vista-cliente.spec.ts`
-- **Síntoma:** al enviar el feedback de una sesión se guarda bien, pero en lugar del aviso "Enviado a tu entrenador." sale directamente "Pendiente de que lo lea tu entrenador.". Solo cambia el texto de confirmación.
-- **Dónde:** `app/client/sesion/[id]/feedback-section.tsx` (estado `saved`)
-- **Causa:** tras guardar, `router.refresh()` trae el feedback con un `updated_at` nuevo; el componente tiene `key={updated_at}`, se vuelve a montar y pierde el estado `saved`.
-- **Solución:** la marca de "recién enviado" se guarda un momento en `sessionStorage` y se lee al volver a montarse.
-- **Commit:**
-- **Verificado:**
-
 ### BUG-004 — El login dice "contraseña incorrecta" ante cualquier error
 - **Detectado:** 2026-12-05 (Ezequiel y el propietario no podían entrar con su contraseña de siempre)
 - **Síntoma:** el login muestra "Email o contraseña incorrectos" aunque la contraseña sea correcta, por ejemplo cuando Supabase no responde. El 2026-12-05 el proyecto estaba pausado (`status: INACTIVE`, plan Free: pausa tras 7 días sin actividad) y parecía un problema de contraseña.
@@ -58,6 +40,24 @@ Registro de bugs abiertos y resueltos. Se mantiene en cada sesión de trabajo.
 ---
 
 ## Resueltos
+
+### BUG-007 — "Hoy" calcula la fecha de las sesiones individuales en UTC
+- **Detectado:** 2026-12-05, al preparar los tests de "Hoy" (`e2e/registro-sesion.spec.ts`, `e2e/clase-grupal.spec.ts`)
+- **Síntoma:** entre medianoche y la 01:00 (las 02:00 en verano), hora de Girona, la agenda "Hoy" muestra las sesiones individuales del día anterior (las clases grupales sí salen bien), y el registro de sesión y Pantallas usan esa misma fecha. Además, el editor de ciclos (`/dashboard/sesiones/[id]`) toma **siempre** el día anterior como "hoy".
+- **Dónde:** `app/actions/session-logs.ts`, `app/dashboard/pantallas/page.tsx`, `app/dashboard/sesiones/[id]/cycle-editor.tsx` y la fecha inicial de `planes/nuevo/wizard.tsx`, `sesiones/nuevo/cycle-form.tsx` y `planes/[id]/editar/edit-plan-calendar.tsx`
+- **Causa:** "hoy" se calculaba con `new Date().toISOString()` (UTC). En el editor de ciclos se ponía antes la hora a medianoche local, que en UTC cae en el día anterior.
+- **Solución:** en el servidor, `getCenterToday()` (zona del centro); en el navegador, `todayIn()` de `lib/center.ts`.
+- **Commit:** `0898063`
+- **Verificado:** 2026-12-05, por Claude: suite e2e completa (19 tests) en verde; `e2e/vista-cliente.spec.ts` comprueba el aviso.
+
+### BUG-008 — Tras enviar el feedback, el cliente no ve "Enviado a tu entrenador."
+- **Detectado:** 2026-12-05, por `e2e/vista-cliente.spec.ts`
+- **Síntoma:** al enviar el feedback de una sesión se guarda bien, pero en lugar del aviso "Enviado a tu entrenador." sale directamente "Pendiente de que lo lea tu entrenador.". Solo cambia el texto de confirmación.
+- **Dónde:** `app/client/sesion/[id]/feedback-section.tsx` (estado `saved`)
+- **Causa:** tras guardar, `router.refresh()` trae el feedback con un `updated_at` nuevo; el componente tiene `key={updated_at}`, se vuelve a montar y pierde el estado `saved`.
+- **Solución:** la marca de "recién enviado" se guarda un momento en `sessionStorage` y se lee al volver a montarse.
+- **Commit:** `0898063`
+- **Verificado:** 2026-12-05, por Claude: suite e2e completa (19 tests) en verde; `e2e/vista-cliente.spec.ts` comprueba el aviso.
 
 ### BUG-006 — Un plan que aún no ha empezado aparece como "Finalizado"
 - **Detectado:** 2026-12-05, por el test automático `e2e/planes.spec.ts`

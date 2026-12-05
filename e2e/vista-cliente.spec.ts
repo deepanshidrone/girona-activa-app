@@ -28,9 +28,7 @@ test.describe('cliente', () => {
     await feedback.getByPlaceholder('Por ejemplo: rodilla derecha').fill('rodilla derecha')
     await feedback.getByPlaceholder('¿Cómo te has sentido?').fill(comentario)
     await feedback.getByRole('button', { name: 'Enviar' }).click()
-    // Tras enviar se ve el feedback guardado (el aviso "Enviado a tu entrenador." no
-    // llega a verse: la página se refresca y muestra directamente el estado "Pendiente")
-    await expect(feedback.getByText(/Enviado a tu entrenador\.|Pendiente de que lo lea tu entrenador\./)).toBeVisible()
+    await expect(feedback.getByText('Enviado a tu entrenador.')).toBeVisible() // BUG-008
     await expect(feedback).toContainText('Sí · rodilla derecha')
     await expect(feedback).toContainText(comentario)
 

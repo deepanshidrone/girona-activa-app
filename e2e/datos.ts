@@ -48,7 +48,7 @@ export async function crearClienteBD(apellido: string): Promise<string> {
   const adminId = await idDePersonal('Admin QA-test')
   const row = await must(db().from('clients').insert({
     first_name: 'Ana', last_name: apellido, sex: 'female', birth_date: '1992-03-15',
-    height_cm: 165, weight_kg: 60, start_date: hoyUTC(), created_by: adminId,
+    height_cm: 165, weight_kg: 60, start_date: hoyCentro(), created_by: adminId,
   }).select('id').single(), 'cliente')
   return (row as { id: string }).id
 }
@@ -60,7 +60,7 @@ export async function crearClienteBD(apellido: string): Promise<string> {
 export async function clienteConSesionHoy(apellido: string) {
   const clientId = await crearClienteBD(apellido)
   const entrenadorId = await idDePersonal('Entrenador QA-test')
-  const hoy = hoyUTC()
+  const hoy = hoyCentro()
   const plan = await must(db().from('training_plans').insert({
     client_id: clientId, type: 'individual', level: 2, status: 'active', duration_months: 1,
     weekly_frequency: 2, session_duration: 60, start_date: hoy,
@@ -109,7 +109,7 @@ export async function sesionCompletadaClienteQA() {
   const cliente = await must(db().from('clients').select('id')
     .eq('email', 'qa-cliente-test@demo.brotafit.invalid').single(), 'cliente fijo') as { id: string }
   const entrenadorId = await idDePersonal('Entrenador QA-test')
-  const hoy = hoyUTC()
+  const hoy = hoyCentro()
   const plan = await must(db().from('training_plans').insert({
     client_id: cliente.id, type: 'individual', level: 2, status: 'active', duration_months: 1,
     weekly_frequency: 2, session_duration: 60, start_date: hoy,

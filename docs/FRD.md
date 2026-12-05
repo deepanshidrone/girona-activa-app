@@ -128,6 +128,8 @@ Reglas: un cliente solo tiene un plan activo a la vez.
 
 ✅ **Estados y baja** ([`spec-kpis.md`](./spec-kpis.md) §8): estados Activo (con plan vigente), Inactivo (de alta sin plan vigente) y Baja. Cualquier miembro del personal da de baja (fecha y motivo obligatorios) y reactiva la misma ficha. Se guarda el historial de periodos de alta y baja. El borrado físico queda solo para el RGPD.
 
+- **Decidido (2026-12-05):** un cliente cuyo plan aún no ha empezado sale como "Inactivo, sin plan vigente" hasta la fecha de inicio (coherente con los indicadores). En el historial, ese plan lleva la etiqueta "Próximo".
+
 ### 4.3 Empleados ✅
 
 Solo el admin gestiona empleados; el employee puede ver el listado.
