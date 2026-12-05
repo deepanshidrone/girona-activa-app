@@ -1,22 +1,7 @@
-import { test, type Page } from '@playwright/test'
-import { authFile, expect, testName } from './helpers'
+import { test } from '@playwright/test'
+import { authFile, crearCliente, expect, testName } from './helpers'
 
 // Ciclo de vida de un cliente desde el dashboard (casos CLI del Excel de QA).
-
-async function crearCliente(page: Page, apellido: string) {
-  await page.goto('/dashboard/clientes/nuevo')
-  await page.locator('#first_name').fill('Ana')
-  await page.locator('#last_name').fill(apellido)
-  await page.getByRole('combobox').first().click()
-  await page.getByRole('option', { name: 'Mujer' }).click()
-  await page.locator('#birth_date').fill('1992-03-15')
-  await page.locator('#height_cm').fill('165')
-  await page.locator('#weight_kg').fill('60')
-  await page.locator('#start_date').fill(new Date().toISOString().slice(0, 10))
-  await page.getByRole('button', { name: 'Crear cliente' }).click()
-  // Tras guardar, la app lleva a la ficha del cliente
-  await page.waitForURL(/\/dashboard\/clientes\/[0-9a-f-]{36}$/, { timeout: 15_000 })
-}
 
 test.describe('admin', () => {
   test.use({ storageState: authFile('admin') })

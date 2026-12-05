@@ -42,10 +42,11 @@ npx.cmd playwright show-report e2e-report   # informe HTML con capturas y vídeo
 |---|---|
 | `e2e/acceso.spec.ts` | Sin sesión → login; contraseña incorrecta; login de admin y de cliente; el cliente no entra al dashboard; el employee no entra al área de cliente; el admin abre las secciones principales sin errores |
 | `e2e/clientes.spec.ts` | Alta, baja con motivo, reactivación y borrado (admin); el formulario exige el sexo; el employee da de alta pero el servidor no le deja borrar. Encontró BUG-005 |
+| `e2e/planes.spec.ts` | El admin crea un plan individual con el asistente (entrenador, tipo, nivel, parámetros, calendario); la ficha lo muestra como "Próximo" y sale en el listado de planes. Encontró BUG-006 |
 
 ## Plan
 
 1. [x] **Montaje:** Playwright, cuentas fijas, limpieza automática, tests de acceso (2026-12-05)
-2. [ ] **Flujos críticos:** ~~alta de cliente~~ (hecho), plan individual, registro de sesión, ciclo grupal y pasar lista, vista de cliente con feedback, leads del CRM, permisos del employee
+2. [ ] **Flujos críticos:** ~~alta de cliente~~ y ~~plan individual~~ (hechos), registro de sesión, ciclo grupal y pasar lista, vista de cliente con feedback, leads del CRM, permisos del employee
 3. [ ] **GitHub Actions:** ejecutar todo en cada push a `dev` (necesita los secretos en GitHub Secrets)
 4. [ ] **Excel de QA:** marcar cada caso como automatizado (con el test que lo cubre) o manual
