@@ -28,6 +28,24 @@ Registro de bugs abiertos y resueltos. Se mantiene en cada sesión de trabajo.
 
 ## Abiertos
 
+### BUG-007 — "Hoy" calcula la fecha de las sesiones individuales en UTC
+- **Detectado:** 2026-12-05, al preparar los tests de "Hoy" (`e2e/registro-sesion.spec.ts`, `e2e/clase-grupal.spec.ts`)
+- **Síntoma:** entre medianoche y la 01:00 (las 02:00 en verano), hora de Girona, la agenda "Hoy" muestra las sesiones individuales del día anterior. Las clases grupales sí salen bien.
+- **Dónde:** `app/actions/session-logs.ts` (`getTodaySessionsAction`: `new Date().toISOString().split('T')[0]`)
+- **Causa:** las sesiones individuales usan la fecha UTC; las grupales usan `getCenterToday()` (zona del centro).
+- **Solución propuesta:** usar `getCenterToday()` también en las individuales (y revisar otros `toISOString().split('T')[0]` del código). Impacto bajo: el centro está cerrado a esas horas.
+- **Commit:**
+- **Verificado:**
+
+### BUG-008 — Tras enviar el feedback, el cliente no ve "Enviado a tu entrenador."
+- **Detectado:** 2026-12-05, por `e2e/vista-cliente.spec.ts`
+- **Síntoma:** al enviar el feedback de una sesión se guarda bien, pero en lugar del aviso "Enviado a tu entrenador." sale directamente "Pendiente de que lo lea tu entrenador.". Solo cambia el texto de confirmación.
+- **Dónde:** `app/client/sesion/[id]/feedback-section.tsx` (estado `saved`)
+- **Causa probable:** la página se refresca tras guardar y el componente pierde el estado `saved`.
+- **Solución propuesta:** decidir si basta con el texto "Pendiente…" o mantener el aviso tras el refresco.
+- **Commit:**
+- **Verificado:**
+
 ### BUG-004 — El login dice "contraseña incorrecta" ante cualquier error
 - **Detectado:** 2026-12-05 (Ezequiel y el propietario no podían entrar con su contraseña de siempre)
 - **Síntoma:** el login muestra "Email o contraseña incorrectos" aunque la contraseña sea correcta, por ejemplo cuando Supabase no responde. El 2026-12-05 el proyecto estaba pausado (`status: INACTIVE`, plan Free: pausa tras 7 días sin actividad) y parecía un problema de contraseña.

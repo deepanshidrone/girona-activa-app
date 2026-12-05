@@ -36,6 +36,13 @@ npx.cmd playwright show-report e2e-report   # informe HTML con capturas y vídeo
 - Los tests van en serie (`workers: 1`) porque comparten la BD.
 - `npm run dev` y `npm run build` no deben ejecutarse a la vez (comparten `.next`).
 
+## Cómo se preparan los datos
+
+- El flujo que se prueba se hace **por la interfaz**, como una persona.
+- Lo que hace falta antes (un cliente con una sesión hoy, una clase grupal, una sesión completada del cliente fijo) se crea **directamente en la BD** con `e2e/datos.ts`, con la marca `-test`. Así cada test es independiente y rápido.
+- Los ciclos grupales de test se reconocen por sus notas (`Ciclo QA-test`). Los planes y el feedback que se crean al cliente fijo se borran en cada limpieza.
+- Además de lo que se ve en pantalla, los tests comprueban en la BD lo que se guardó.
+
 ## Tests que hay
 
 | Archivo | Casos |
@@ -43,10 +50,14 @@ npx.cmd playwright show-report e2e-report   # informe HTML con capturas y vídeo
 | `e2e/acceso.spec.ts` | Sin sesión → login; contraseña incorrecta; login de admin y de cliente; el cliente no entra al dashboard; el employee no entra al área de cliente; el admin abre las secciones principales sin errores |
 | `e2e/clientes.spec.ts` | Alta, baja con motivo, reactivación y borrado (admin); el formulario exige el sexo; el employee da de alta pero el servidor no le deja borrar. Encontró BUG-005 |
 | `e2e/planes.spec.ts` | El admin crea un plan individual con el asistente (entrenador, tipo, nivel, parámetros, calendario); la ficha lo muestra como "Próximo" y sale en el listado de planes. Encontró BUG-006 |
+| `e2e/registro-sesion.spec.ts` | El entrenador abre su sesión de hoy desde "Hoy", registra un ejercicio (series, reps, carga, RPE, RIR), omite otro y completa la sesión; se comprueba lo guardado en la BD |
+| `e2e/clase-grupal.spec.ts` | La clase grupal sale en "Hoy"; pasar lista (no deja guardar sin marcar a todos), "Vino" / "No vino" quedan como `completed` / `absent` y "Hoy" la muestra registrada |
+| `e2e/vista-cliente.spec.ts` | En móvil, el cliente entra desde "Hoy" a su sesión completada y deja feedback con dolor; sus 5 pantallas abren; el admin ve el feedback en la ficha y lo marca como leído. Encontró BUG-008 |
+| `e2e/crm-leads.spec.ts` | Un lead entra por `/api/leads` con firma HMAC (y sin firma se rechaza); el admin cambia el estado desde el listado (sin marcarlo como visto), añade una nota y lo borra; el employee recibe 404 |
 
 ## Plan
 
 1. [x] **Montaje:** Playwright, cuentas fijas, limpieza automática, tests de acceso (2026-12-05)
-2. [ ] **Flujos críticos:** ~~alta de cliente~~ y ~~plan individual~~ (hechos), registro de sesión, ciclo grupal y pasar lista, vista de cliente con feedback, leads del CRM, permisos del employee
+2. [x] **Flujos críticos** (2026-12-05): alta de cliente, plan individual, registro de sesión, pasar lista en clase grupal, vista de cliente con feedback, leads del CRM y permisos del employee. 19 tests, ~1,2 min. Encontraron BUG-005 a BUG-008
 3. [ ] **GitHub Actions:** ejecutar todo en cada push a `dev` (necesita los secretos en GitHub Secrets)
 4. [ ] **Excel de QA:** marcar cada caso como automatizado (con el test que lo cubre) o manual

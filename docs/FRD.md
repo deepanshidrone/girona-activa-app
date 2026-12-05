@@ -406,6 +406,7 @@ Panel en `/dashboard/indicadores`, **solo para el admin** (permiso `indicadores.
   - Hay dos tipos de cliente grupal: los apuntados a franjas de un ciclo (`training_session_clients`) y los que tienen un plan grupal del wizard (`plan_sessions`). Los segundos no tienen todavía un registro que muestre sus ejercicios (4.7).
   - Marca de Girona Activa fija en el login, `/auth/set-password`, el sidebar del dashboard y los correos de invitación (`clients.ts`, `employees.ts`). La vista de cliente, la recuperación de contraseña y su correo ya la leen de `lib/brand.ts`.
   - El menú dice "Empleats" (en catalán).
+  - El asistente de planes (`planes/nuevo/wizard.tsx`) usa tarjetas claras y avisa de los errores con `alert()`; la página 404 es la genérica de Next, en blanco.
   - La fecha de la agenda "Hoy" del dashboard sale como "Domingo, 8 De Noviembre De 2026" (mayúscula en cada palabra).
   - El estado de los planes no es fiable: un plan sigue `active` después de su fecha de fin. Los indicadores calculan la vigencia con las fechas (`spec-kpis.md` §5.2).
 
@@ -451,7 +452,7 @@ Panel solo para el admin con los indicadores que pide Girona Activa (`input-nego
 | Clientes | Destacar en "Hoy" el feedback de los clientes del propio entrenador (spec P4) |
 | Clientes | Falta justificada: que el entrenador marque una ausencia como justificada para no romper la racha del cliente (spec P1) |
 | Informes | Gráficos de evolución de RPE, RIR y carga por ejercicio |
-| Calidad | Tests automáticos e2e con Playwright: fase 1 hecha (acceso por rol, 2026-12-05); siguen los flujos críticos y GitHub Actions ([`qa-automatico.md`](./qa-automatico.md)). Vitest para el calendario |
+| Calidad | Tests automáticos e2e con Playwright: acceso por rol y 7 flujos críticos hechos (19 tests, 2026-12-05); falta GitHub Actions ([`qa-automatico.md`](./qa-automatico.md)). Vitest para el calendario |
 
 ### Si se vende a más centros
 - [ ] Marca blanca: `center_settings`, textos y correo parametrizados, una instancia por centro

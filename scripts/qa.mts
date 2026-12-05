@@ -123,6 +123,23 @@ async function main() {
       if (error) throw new Error(`cliente ${c.id}: ${error.message}`)
     }
 
+    // Lo creado por los tests para el cliente fijo "Cliente QA-test" (planes, sesiones,
+    // registros y feedback). La ficha y la cuenta se mantienen salvo con --todo.
+    const fixture = (clients ?? []).find(c => fixtureEmails.has(c.email ?? ''))
+    let fixtureItems = 0
+    if (fixture && !todo) {
+      const { data: fb, error: fe } = await sb.from('client_feedback').delete().eq('client_id', fixture.id).select('id')
+      if (fe) throw fe
+      const { data: pl, error: pe } = await sb.from('training_plans').delete().eq('client_id', fixture.id).select('id')
+      if (pe) throw pe
+      fixtureItems = (fb?.length ?? 0) + (pl?.length ?? 0)
+    }
+
+    // Ciclos grupales "-test" (por sus notas; el borrado en cascada se lleva sus
+    // sesiones, plantillas de ejercicios y apuntados)
+    const { data: cycles, error: gce } = await sb.from('group_cycles').delete().ilike('notes', '%-test').select('id')
+    if (gce) throw gce
+
     // Leads "-test"
     const { data: leads, error: le } = await sb.from('leads').delete().ilike('full_name', '%-test').select('id')
     if (le) throw le
@@ -134,7 +151,7 @@ async function main() {
       if (error) throw new Error(`usuario ${u.email}: ${error.message}`)
     }
 
-    console.log(`borrados: ${clientsToDelete.length} clientes, ${leads?.length ?? 0} leads, ${users.length} cuentas${todo ? ' (incluidas las fijas)' : ''}`)
+    console.log(`borrados: ${clientsToDelete.length} clientes, ${cycles?.length ?? 0} ciclos, ${leads?.length ?? 0} leads, ${users.length} cuentas, ${fixtureItems} datos del cliente fijo${todo ? ' (incluidas las fijas)' : ''}`)
     return
   }
 
